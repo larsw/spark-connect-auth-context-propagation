@@ -58,7 +58,9 @@ make test        # full suite on the host
 
 For a machine with only docker on it and no internet, `make offline-bundle` packs the stack —
 every image, the walkthroughs and the suite — into one tarball that installs with
-`./install.sh` and runs with `./demo.sh`. See [offline/README.md](offline/README.md).
+`./install.sh` and runs with `./demo.sh`. See [offline/README.md](offline/README.md). The JVM and
+Rust walkthroughs are images there too, `demo-jvm` and `demo-rust`, which also run from a checkout
+with no JDK or Rust: `docker compose run --rm demo-jvm`.
 
 `make test-unit` runs the client unit tests with no stack, no docker and no network.
 `make test-container` runs the full suite inside the compose network, needing no host setup at

@@ -1,0 +1,6 @@
+# The context is the repository root; let in only what the image builds from.
+*
+!client-jvm/pom.xml
+!client-jvm/src
+!demo/java/pom.xml
+!demo/java/src

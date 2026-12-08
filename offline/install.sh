@@ -35,7 +35,7 @@ for arg in "$@"; do
     --load-only) LOAD_ONLY=1 ;;
     --no-seed)   DO_SEED=0 ;;
     --yes|-y)    ASSUME_YES=1 ;;
-    -h|--help)   sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)   sed -n '2,/^set -euo/p' "$(basename "${BASH_SOURCE[0]}")" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown flag: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
@@ -70,7 +70,7 @@ ok "docker compose $COMPOSE_VER"
 COMPOSE=(docker compose)
 # The profiles .env switches on (slides, when the bundle has decks), plus `tools` for the client
 # container. Passed explicitly because a --profile flag would replace .env's COMPOSE_PROFILES.
-ENV_PROFILES="$(sed -n 's/^COMPOSE_PROFILES=//p' .env 2>/dev/null | tail -n1)"
+ENV_PROFILES="$(sed -n 's/^COMPOSE_PROFILES=//p' .env 2>/dev/null | tail -n1 || true)"
 ALL=(env COMPOSE_PROFILES="tools${ENV_PROFILES:+,$ENV_PROFILES}" docker compose)
 
 ARCH_HERE="$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')"
@@ -219,6 +219,7 @@ head2 "Ready"
 cat <<EOF
   Walkthroughs (each runs in a container; ./demo.sh with no arguments lists them all):
     ${BOLD}./demo.sh walkthrough${RST}   alice and bob, same server, same query, different answers (device flow)
+    ${BOLD}./demo.sh jvm${RST} / ${BOLD}rust${RST}    the same walkthrough, driven by the JVM and Rust clients
     ${BOLD}./demo.sh sparql${RST}        the same two users asking in SPARQL, through Ontop
     ${BOLD}./demo.sh test${RST}          the end-to-end suite
 

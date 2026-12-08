@@ -52,7 +52,9 @@ which needs `crypto.subtle`, which browsers offer only on HTTPS or `localhost`.
 
 | | |
 |---|---|
-| `./demo.sh walkthrough` | Device flow: open the printed URL in a browser, sign in as alice, then bob. Same queries, different answers, and a correlation ID to trace |
+| `./demo.sh walkthrough` | Device flow: open the printed URL in a browser, sign in as alice, then bob **in a private window**. Same queries, different answers, and a correlation ID to trace |
+| `./demo.sh jvm` | The same walkthrough driven by the JVM client: same server, same headers, client-minted operation ids |
+| `./demo.sh rust` | ...and by the Rust client, which scopes its correlation ID to the session rather than a block |
 | `./demo.sh sparql` | The same two users asking in SPARQL through Ontop. Polaris refuses bob, because the query reaches Spark Connect *as bob* |
 | `./demo.sh cid <uuid>` | Every log line with that correlation ID, in Spark Connect, Polaris and OpenFGA |
 | `./demo.sh test` | The end-to-end suite (`./demo.sh test -k authzen` for a part of it) |
@@ -102,6 +104,7 @@ compose.offline.yaml    overlay: no builds, no pulls, digest-pinned images retag
 .env                    COMPOSE_FILE, COMPOSE_PROFILES (slides) and the Spark Connect pre-shared key
 docker/                 what compose bind-mounts: realm, OpenFGA policy, Polaris bootstrap, audit sink
 client/ demo/ tests/    the Python client, walkthroughs and suite, mounted into the client container
+                        (the JVM and Rust walkthroughs are images of their own, demo-jvm and demo-rust)
 docs/                   the PoC's README, AuthZEN summary, findings
 images/                 images.tar.gz and MANIFEST.txt (image ids, commit, platform)
 ```
@@ -125,6 +128,9 @@ images at a plain tag, because `docker load` restores tags but not repository di
 - **A setup container failed** (`minio-setup`, `openfga-setup`, `polaris-setup`). `install.sh`
   prints its log. Most often a data volume from an older run: `./uninstall.sh`, then
   `./install.sh --skip-load`.
+- **alice's queries fail with `token exchange rejected ... Invalid token`.** Her Keycloak session
+  ended, usually because she was signed out to make room for bob. Sign bob in from a private window
+  instead; alice's window must stay signed in.
 - **The device-flow URL does not open.** `keycloak` does not resolve on this machine — add the
   `/etc/hosts` line above.
 - **The console's sign-in button does nothing / mentions `digest`.** Open it on

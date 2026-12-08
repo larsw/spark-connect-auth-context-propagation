@@ -133,7 +133,8 @@ public final class Demo {
 
     heading("Follow the whole thing through the logs");
     System.out.println("  Every RPC above carried correlation id " + BOLD + cid + RESET);
-    System.out.println("  " + DIM + "make cid CID=" + cid + RESET);
+    // `make cid` in the repository, `./demo.sh cid` in the offline bundle, which sets CID_COMMAND.
+    System.out.println("  " + DIM + System.getenv().getOrDefault("CID_COMMAND", "make cid CID=") + cid + RESET);
     System.out.println();
     System.out.println("  " + DIM + "Spark holds no S3 credentials at all; the only ones on the data path" + RESET);
     System.out.println("  " + DIM + "were vended by Polaris for whichever user made the request." + RESET);

@@ -1,0 +1,8 @@
+# The context is the repository root; let in only what the image builds from.
+*
+!client-rust/Cargo.toml
+!client-rust/Cargo.lock
+!client-rust/src
+!demo/rust/Cargo.toml
+!demo/rust/Cargo.lock
+!demo/rust/src

@@ -22,6 +22,8 @@ from spark_connect_propagation import Endpoints, PasswordGrantTokenProvider, new
 
 ONTOP = os.environ.get("ONTOP_URL", "http://localhost:8090").rstrip("/")
 ISSUER = os.environ.get("KEYCLOAK_ISSUER", "http://keycloak:8080/realms/spark")
+# `make cid` in the repository, `./demo.sh cid` in the offline bundle, which sets this.
+CID_COMMAND = os.environ.get("CID_COMMAND", "make cid CID=")
 
 EVENTS = """
 PREFIX : <http://example.org/poc#>
@@ -71,7 +73,7 @@ def main() -> int:
     cid = new_correlation_id()
     print(f"SPARQL endpoint: {ONTOP}/sparql")
     print(f"correlation id:  {cid}")
-    print("   trace it afterwards with:  make cid CID=" + cid)
+    print("   trace it afterwards with:  " + CID_COMMAND + cid)
 
     print("\n[1] alice asks for the events  (shared: both users may read it)")
     print("    ", show(ask("alice", EVENTS, cid)))

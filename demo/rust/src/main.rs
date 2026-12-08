@@ -172,7 +172,9 @@ async fn main() -> ExitCode {
 
     heading("Follow the whole thing through the logs");
     println!("  Every RPC above carried correlation id {BOLD}{cid}{RESET}");
-    println!("  {DIM}make cid CID={cid}{RESET}");
+    // `make cid` in the repository, `./demo.sh cid` in the offline bundle, which sets CID_COMMAND.
+    let cid_command = std::env::var("CID_COMMAND").unwrap_or_else(|_| "make cid CID=".to_string());
+    println!("  {DIM}{cid_command}{cid}{RESET}");
     println!();
     println!("  {DIM}Spark holds no S3 credentials at all; the only ones on the data path{RESET}");
     println!("  {DIM}were vended by Polaris for whichever user made the request.{RESET}");

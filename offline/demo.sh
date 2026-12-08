@@ -9,6 +9,8 @@
 #   ./demo.sh walkthrough     alice and bob sign in with the device flow, run the same queries,
 #                             and get different answers (needs the /etc/hosts aliases: you open
 #                             the sign-in URL in a browser)
+#   ./demo.sh jvm             the same walkthrough, driven by the JVM client
+#   ./demo.sh rust            ...and by the Rust client
 #   ./demo.sh sparql          the same two users asking the same questions in SPARQL, via Ontop
 #   ./demo.sh smoke           one quick end-to-end query as alice
 #   ./demo.sh seed            (re)create the demo tables as alice
@@ -23,19 +25,32 @@ set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMPOSE=(docker compose)
 
-usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
+usage() { sed -n '2,/^set -euo/p' "$(basename "${BASH_SOURCE[0]}")" | sed '$d; s/^# \{0,1\}//'; }
 
-client() { "${COMPOSE[@]}" run --rm client "$@"; }
+# Every walkthrough ends by saying how to trace its correlation ID; here that is ./demo.sh cid.
+run() { "${COMPOSE[@]}" run --rm -e "CID_COMMAND=./demo.sh cid " "$@"; }
+client() { run client "$@"; }
 
-cmd="${1:-}"; [ $# -gt 0 ] && shift
-case "$cmd" in
-  walkthrough|demo)
-    cat <<'EOF'
+device_flow_note() {
+  cat <<'EOF'
 Each user signs in with the device flow: open the URL printed below in a browser on this machine,
 and sign in as the user named (the password is the user name). The URL is on keycloak:8080, which
 needs the /etc/hosts aliases install.sh offered to add.
+
+Sign bob in from a private window. In alice's window Keycloak would approve the code as alice
+without asking, and signing her out first ends the session her token belongs to, so the server
+can no longer exchange it and her queries fail with "token exchange rejected ... Invalid token".
 EOF
-    client /work/demo/demo.py ;;
+}
+
+cmd="${1:-}"; [ $# -gt 0 ] && shift
+case "$cmd" in
+  walkthrough|demo|python)
+    device_flow_note; client /work/demo/demo.py ;;
+  jvm|walkthrough-jvm)
+    device_flow_note; run demo-jvm ;;
+  rust|walkthrough-rust)
+    device_flow_note; run demo-rust ;;
   sparql)       client /work/demo/sparql.py ;;
   smoke)        client /work/tests/smoke.py ;;
   seed)         client /work/tests/scenario.py ;;

@@ -488,6 +488,39 @@ services:
       - audit:/audit:ro
     entrypoint: ["python"]
 
+  # The JVM and Rust walkthroughs (`make demo-jvm`, `make demo-rust`) as images, for a machine with
+  # no JDK or Rust toolchain -- the offline bundle runs them with `./demo.sh jvm` and `./demo.sh
+  # rust`. Profiled like the client, and run the same way:
+  #   docker compose run --rm demo-jvm
+  # Each builds from the repository root, cut down by its Dockerfile.dockerignore.
+  demo-jvm:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: docker/demo-jvm/Dockerfile
+    image: spark-connect-propagation/demo-jvm:0.1.0
+    depends_on:
+      spark-connect:
+        condition: service_healthy
+    environment:
+      SPARK_REMOTE: "sc://spark-connect:15002"
+      KEYCLOAK_ISSUER: "http://keycloak:8080/realms/spark"
+      CONNECT_SHARED_SECRET: "${CONNECT_SHARED_SECRET:-poc-shared-secret}"
+
+  demo-rust:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: docker/demo-rust/Dockerfile
+    image: spark-connect-propagation/demo-rust:0.1.0
+    depends_on:
+      spark-connect:
+        condition: service_healthy
+    environment:
+      SPARK_REMOTE: "sc://spark-connect:15002"
+      KEYCLOAK_ISSUER: "http://keycloak:8080/realms/spark"
+      CONNECT_SHARED_SECRET: "${CONNECT_SHARED_SECRET:-poc-shared-secret}"
+
   # ------------------------------------------------------------------- Spark --
   spark-master:
     <<: *spark-common

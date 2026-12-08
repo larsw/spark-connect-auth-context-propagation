@@ -22,6 +22,9 @@ from spark_connect_propagation import (
 
 REMOTE = os.environ.get("SPARK_REMOTE", "sc://spark-connect:15002")
 ISSUER = os.environ.get("KEYCLOAK_ISSUER", "http://keycloak:8080/realms/spark")
+# How to trace a correlation ID from where the reader is: `make cid` in the repository,
+# `./demo.sh cid` in the offline bundle, which sets this.
+CID_COMMAND = os.environ.get("CID_COMMAND", "make cid CID=")
 
 BOLD, DIM, GREEN, RED, RESET = "\033[1m", "\033[2m", "\033[32m", "\033[31m", "\033[0m"
 
@@ -102,7 +105,7 @@ def main() -> int:
 
     heading("Follow the whole thing through the logs")
     print(f"  Every RPC above carried correlation id {BOLD}{cid}{RESET}")
-    print(f"  {DIM}make cid CID={cid}{RESET}")
+    print(f"  {DIM}{CID_COMMAND}{cid}{RESET}")
     print()
     print(f"  {DIM}Spark holds no S3 credentials at all; the only ones on the data path{RESET}")
     print(f"  {DIM}were vended by Polaris for whichever user made the request.{RESET}")

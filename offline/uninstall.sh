@@ -13,7 +13,7 @@ set -euo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # The profiles .env switches on (slides, when the bundle has decks), plus `tools` for the client
 # container. Passed explicitly because a --profile flag would replace .env's COMPOSE_PROFILES.
-ENV_PROFILES="$(sed -n 's/^COMPOSE_PROFILES=//p' .env 2>/dev/null | tail -n1)"
+ENV_PROFILES="$(sed -n 's/^COMPOSE_PROFILES=//p' .env 2>/dev/null | tail -n1 || true)"
 ALL=(env COMPOSE_PROFILES="tools${ENV_PROFILES:+,$ENV_PROFILES}" docker compose)
 
 KEEP_DATA=0
@@ -22,7 +22,7 @@ for arg in "$@"; do
   case "$arg" in
     --keep-data) KEEP_DATA=1 ;;
     --images)    REMOVE_IMAGES=1 ;;
-    -h|--help)   sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)   sed -n '2,/^set -euo/p' "$(basename "${BASH_SOURCE[0]}")" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
     # An unknown flag must not fall through to the destructive default.
     *) echo "unknown flag: $arg (try --help)" >&2; exit 2 ;;
   esac
