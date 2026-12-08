@@ -22,15 +22,16 @@ ROOT_SECRET="${POLARIS_CLIENT_SECRET:-s3cr3t}"
 CATALOG="poc_catalog"
 BASE_LOCATION="s3://warehouse/poc"
 
-apk add --no-cache jq >/dev/null 2>&1 || true
-
 echo "==> obtaining root token from Polaris"
+# sed, not jq: the alpine/curl image has no jq, and installing it when the container starts needs a
+# network, which the offline bundle does not have. The token is a JWT, so it holds no quote.
 TOKEN="$(curl -sS --fail-with-body \
   --user "${ROOT_ID}:${ROOT_SECRET}" \
   -H "Polaris-Realm: ${REALM}" \
   -d grant_type=client_credentials \
   -d scope=PRINCIPAL_ROLE:ALL \
-  "${POLARIS_URL}/api/catalog/v1/oauth/tokens" | jq -r .access_token)"
+  "${POLARIS_URL}/api/catalog/v1/oauth/tokens" \
+  | sed -n 's/.*"access_token"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')"
 
 if [ -z "${TOKEN}" ] || [ "${TOKEN}" = "null" ]; then
   echo "FATAL: could not obtain a Polaris root token" >&2
