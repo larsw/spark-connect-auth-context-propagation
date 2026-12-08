@@ -429,6 +429,32 @@ services:
       retries: 60
       start_period: 30s
 
+  # ------------------------------------------------------------------ slides --
+  # The slide decks over HTTP, from docs/build/presentations -- so run docs/presentations/build.sh
+  # first. Profiled, because that output is not in git and `make up` must not depend on it:
+  #   docker compose --profile slides up -d --build slides     ->  http://localhost:3003
+  # The offline bundle switches the profile on whenever it ships the decks.
+  slides:
+    profiles: ["slides"]
+    build:
+      context: ./docs/build/presentations
+      # Relative to the context. The Dockerfile and its config live with the other images'.
+      dockerfile: ../../../docker/slides/Dockerfile
+      additional_contexts:
+        conf: ./docker/slides
+    image: spark-connect-propagation/slides:0.1.0
+    restart: unless-stopped
+    ports:
+      # 3003: next to the two consoles (3000, 3002) and Marquez (3001).
+      - "3003:80"
+    healthcheck:
+      # 127.0.0.1, not localhost: busybox wget resolves localhost to ::1 first, and nginx here
+      # listens on IPv4 only.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
   # ------------------------------------------------------------------ client --
   # Profiled, so it never starts with the stack. Run it explicitly:
   #   docker compose run --rm client tests/smoke.py

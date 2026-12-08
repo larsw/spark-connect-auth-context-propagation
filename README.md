@@ -56,6 +56,10 @@ make demo-sparql # the same two users asking the same questions in SPARQL, throu
 make test        # full suite on the host
 ```
 
+For a machine with only docker on it and no internet, `make offline-bundle` packs the stack —
+every image, the walkthroughs and the suite — into one tarball that installs with
+`./install.sh` and runs with `./demo.sh`. See [offline/README.md](offline/README.md).
+
 `make test-unit` runs the client unit tests with no stack, no docker and no network.
 `make test-container` runs the full suite inside the compose network, needing no host setup at
 all. Between them: 32 Python unit tests, 31 end-to-end, 24 Java plugin tests via `make jar`, and
@@ -148,6 +152,7 @@ column looks the way it does is in [FINDINGS.md](FINDINGS.md) §5, §12 and §13
 
 ```
 install.sh              toolchain and /etc/hosts preflight; prompts before sudo
+offline/                the offline demo bundle: build-bundle.sh, and the install/demo scripts it ships
 Makefile                install / build / up / demo{,-jvm,-rust} / test{,-jvm,-rust}{,-it} / cid / down
 compose.yaml            keycloak, minio (+audit sink), polaris (+console), marquez, ontop (+console), spark master/worker/connect
 docker/keycloak/        realm: alice, bob, a service account, six clients, audience and claim mappers

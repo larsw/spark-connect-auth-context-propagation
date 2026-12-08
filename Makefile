@@ -17,7 +17,7 @@ JAR_SRC := server/target/spark-connect-propagation-0.1.0.jar
 JAR_DST := docker/spark/jars/spark-connect-propagation-0.1.0.jar
 
 .DEFAULT_GOAL := help
-.PHONY: help install jar client-jar client-rust polaris-image build up bootstrap seed ontop-metadata demo demo-jvm demo-rust demo-sparql console test-unit test test-jvm test-jvm-it test-rust test-rust-it test-container logs cid ps down clean
+.PHONY: help install jar client-jar client-rust polaris-image build up bootstrap seed ontop-metadata demo demo-jvm demo-rust demo-sparql console test-unit test test-jvm test-jvm-it test-rust test-rust-it test-container offline-bundle logs cid ps down clean
 
 help: ## Show this help
 	@echo "Spark Connect propagation PoC"
@@ -120,6 +120,9 @@ test-rust-it: ## Rust client against the live stack (needs make up and ./install
 test-container: ## Full suite inside the compose network (no host setup needed)
 	@$(COMPOSE) --profile tools build client
 	@$(COMPOSE) run --rm --entrypoint python client -m pytest /work/tests -v
+
+offline-bundle: ## Build a self-contained offline demo bundle (images included) under dist/offline
+	@./offline/build-bundle.sh $(BUNDLE_ARGS)
 
 logs: ## Follow logs from every service
 	@$(COMPOSE) logs -f
