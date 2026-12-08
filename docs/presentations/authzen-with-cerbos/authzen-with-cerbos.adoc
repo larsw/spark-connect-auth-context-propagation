@@ -20,7 +20,10 @@
 // The deck's diagrams, inlined (opts=inline) so that their parts can be fragments, shown one click
 // at a time; the PDF shows every part.
 :diagrams: {docdir}/images
-// The code and policies on the slides are included from the repository by tag.
+// The code and policies on the slides are included from the repository by tag, as they are at
+// source-ref: the tip of feat/authzen-cerbos. Later branches replace Cerbos, so build.sh points
+// {repo} at that commit's tree; {repo} below is only the fallback for a plain asciidoctor run.
+:source-ref: d698ce54b97e198da6cb2e73dc5264940189b82d
 :repo: {docdir}/../../..
 :server: {repo}/server/src/main/java/io/sparkconnect/propagation
 :policies: {repo}/docker/cerbos/policies

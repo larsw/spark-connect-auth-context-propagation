@@ -42,4 +42,7 @@ overview. Most diagrams build up one click at a time; the PDF shows every step a
 - Show code by including it from the repository by tag, never by pasting it:
   `include::{server}/PropagatedIdentityHolder.java[tag=parse-job-tag,indent=0]`. The tags are
   comments in the sources (`// tag::name[]` ... `// end::name[]`). A slide holds about 22 lines.
+- A deck about code that a later branch changes or removes pins the commit to include it from with
+  `:source-ref: <commit>` in its header; `build.sh` exports that commit's tree and points `{repo}` at
+  it. `authzen-with-cerbos` does, since `feat/authzen-openfga` deletes the Cerbos policies.
 - Check a new slide for overflow in the PDF: reveal.js does not stop content running off a slide.

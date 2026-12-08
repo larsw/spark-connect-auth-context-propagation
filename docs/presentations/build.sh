@@ -89,11 +89,29 @@ if (clashes) {
 }
 EOF
 
+# A deck about another branch names the commit its code comes from in a `:source-ref:` attribute;
+# that commit's tree is exported here and the deck's {repo} points at it, so its slides show that
+# branch's code, not whatever this checkout has at the same paths.
+repo="$(git -C "$here" rev-parse --show-toplevel)"
+trees="$(mktemp -d)"
+trap 'rm -rf "$trees"' EXIT
+
 for deck in "${decks[@]}"; do
   echo "==> $deck"
   [[ -f "$here/$deck/$deck.adoc" ]] || { echo "No deck $here/$deck/$deck.adoc" >&2; exit 1; }
+  source_ref=()
+  ref="$(sed -n 's/^:source-ref:[[:space:]]*//p' "$here/$deck/$deck.adoc" | head -n 1)"
+  if [[ -n "$ref" ]]; then
+    git -C "$repo" rev-parse --verify --quiet "$ref^{commit}" >/dev/null \
+      || { echo "$deck: no commit $ref (its :source-ref:) in this repository" >&2; exit 1; }
+    mkdir -p "$trees/$deck"
+    # From the top: run in a subfolder, git archive exports only that folder.
+    git -C "$repo" archive "$ref" | tar -x -C "$trees/$deck"
+    source_ref=(--attribute "repo=$trees/$deck")
+    echo "    code from $ref"
+  fi
   # Unsafe mode, so the deck may include source files and images from outside its own folder.
-  node_modules/.bin/asciidoctor-revealjs --safe-mode unsafe --failure-level WARN \
+  node_modules/.bin/asciidoctor-revealjs --safe-mode unsafe --failure-level WARN "${source_ref[@]}" \
     --attribute revealjsdir=../reveal.js \
     --attribute highlightjsdir=../highlight.js \
     --attribute highlightjs-theme=../theme/highlight.css \
